@@ -484,13 +484,11 @@ class baseBO(ABC):
             if n_point is None:
                 n_point = self.n_point
             X = self.arg_max_acquisition(n_point=n_point)
-            X = self._search_space.round(X)  # round to precision if specified
 
             X = Solution(
                 X, index=len(self.data) + np.arange(len(X)),
                 var_name=self.var_names
             )
-            X = self.pre_eval_check(X)
 
             # TODO: handle the constraints when performing the random sampling
             if len(X) < n_point:
@@ -500,9 +498,7 @@ class baseBO(ABC):
                     "design".format(self.iter_count)
                 )
                 N = n_point - len(X)
-                method = 'LHS' if N > 1 else 'uniform'
                 s = self._search_space.sampling(N=N, method=method)
-                X = X.tolist() + s
                 X = Solution(
                     X, index=len(self.data) + np.arange(len(X)),
                     var_name=self.var_names
