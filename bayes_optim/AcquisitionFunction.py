@@ -248,49 +248,8 @@ class MGFI(ImprovementBased):
         self._t = t
 
     def __call__(self, X, return_dx=False):
-        X = self.check_X(X)
-        n_sample, n_feature = X.shape
-        y_hat, sd = self._predict(X)
-
-        if hasattr(self._model, 'sigma2'):
-            idx = sd / np.sqrt(self._model.sigma2) < 1e-6
-        else:
-            # TODO: implement a counterpart of 'sigma2' for random forest
-            idx = sd < 1e-10
-
-        with warnings.catch_warnings():
-            warnings.filterwarnings('error')
-            try:
-                y_hat_p = y_hat - self._t * sd ** 2.
-                beta_p = (self._plugin - y_hat_p) / sd
-                term = self._t * (self._plugin - y_hat - 1)
-                f_ = norm.cdf(beta_p) * exp(term + self._t ** 2. * sd ** 2. / 2.)
-            except Exception: # in case of numerical errors
-                f_ = np.zeros(n_sample)
-
-        f_[idx] = 0
-        f_[np.isinf(f_)] = 0
-        f_[np.isnan(f_)] = 0
-        if n_sample == 1:
-            f_ = f_[0]
-
-        if return_dx:
-            y_dx, sd2_dx = self._gradient(X)
-
-            sd_dx = np.zeros((n_feature, n_sample))
-            sd_dx[:, ~idx] = sd2_dx[:, ~idx] / (2. * sd[~idx])
-
-            try:
-                term = exp(self._t * (self._plugin + self._t * sd ** 2. / 2 - y_hat - 1))
-                m_prime_dx = y_dx - 2. * self._t * sd * sd_dx
-                beta_p_dx = -(m_prime_dx + beta_p * sd_dx) / sd
-
-                f_dx = term * (norm.pdf(beta_p) * beta_p_dx + \
-                    norm.cdf(beta_p) * ((self._t ** 2) * sd * sd_dx - self._t * y_dx))
-            except Exception:
-                f_dx = np.zeros((n_feature, n_sample))
-            return f_, f_dx
-        return f_
+        """TODO: Implement this function"""
+        pass
 
 class GEI(ImprovementBased):
     def __init__(self, g=1, **kwargs):
